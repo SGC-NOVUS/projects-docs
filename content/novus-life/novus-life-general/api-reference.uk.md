@@ -5,10 +5,10 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus-Life — Довідник REST API та посібник з інтеграції
-description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
-  (Production) або http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
-  Tok...'
+title: Novus Life — Довідник REST API та посібник з інтеграції
+description: '> **Версія:** 1.0.0-beta Enterprise Edition > **Базовий URL:** https://novus-life.online/api
+  (Продакшн) або http://localhost:3001/api (Локальна розробка) > **Автентифікація:**
+  Bearer Tok...'
 last_updated: '2026-10-27'
 source_locale: en
 locale: uk
@@ -20,16 +20,16 @@ managed_by: sync_private_docs
 # Novus Life — Довідник REST API та посібник з інтеграції
 
 > **Версія:** 1.0.0-beta Enterprise Edition  
-> **Базова URL-адреса:** `https://novus-life.online/api` (Продакшн) або `http://localhost:3001/api` (Локальна розробка)  
+> **Базовий URL:** `https://novus-life.online/api` (Продакшн) або `http://localhost:3001/api` (Локальна розробка)  
 > **Автентифікація:** Bearer Token (`Authorization: Bearer <JWT>`)  
-> **Контракт OpenAPI 3.1:** Доступно в [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
+> **Контракт OpenAPI 3.1:** Доступний у [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
 
 ---
 
-## 1. Глобальні стандарти запитів і відповідей
+## 1. Глобальні стандарти запитів та відповідей
 
 ### Стандартні заголовки
-Усі автентифіковані кінцеві точки API вимагають наявності таких заголовків:
+Усі автентифіковані кінцеві точки API потребують наявності таких заголовків:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
@@ -39,7 +39,7 @@ Accept: application/json
 ### Стандартний формат відповіді про помилку
 ```json
 {
-  "error": "Короткий опис помилки, зрозумілий людині",
+  "error": "Short human-readable error description",
   "code": "INVALID_CREDENTIALS",
   "details": []
 }
@@ -47,10 +47,10 @@ Accept: application/json
 
 ---
 
-## 2. Працездатність та діагностика
+## 2. Стан системи та діагностика
 
 ### `GET /api/health`
-Перевіряє час безперебійної роботи процесу бекенду та статус пулу з'єднань PostgreSQL.
+Перевіряє час безперервної роботи бекенд-процесу та стан пулу з'єднань PostgreSQL.
 
 - **Автентифікація:** Відсутня (Публічна)
 - **Відповідь (`200 OK`):**
@@ -66,10 +66,10 @@ Accept: application/json
 
 ---
 
-## 3. Аутентифікація та керування обліковими записами (`/api/auth`)
+## 3. Автентифікація та управління обліковими записами (`/api/auth`)
 
 ### `POST /api/auth/register`
-Створює новий обліковий запис користувача з хешуванням пароля із солюванням (`bcryptjs`).
+Створює новий обліковий запис користувача з використанням хешування пароля із сіллю (`bcryptjs`).
 
 - **Тіло запиту:**
 ```json
@@ -94,7 +94,7 @@ Accept: application/json
 ```
 
 ### `POST /api/auth/login`
-Аутентифікує облікові дані користувача та видає підписаний JWT токен.
+Автентифікує облікові дані користувача та видає підписаний JWT-токен.
 
 - **Тіло запиту:**
 ```json
@@ -132,16 +132,16 @@ Accept: application/json
 
 ---
 
-## 4. Багатокористувацька дельта-синхронизація (`/api/sync`)
+## 4. Мультитенантна дельта-синхронізація (`/api/sync`)
 
 Протокол синхронізації координує стан між клієнтською IndexedDB (`Dexie.js`) та основною базою даних PostgreSQL.
 
 ### `GET /api/sync`
-Отримує змінені записи в усіх 12 доменних таблицях починаючи з наданої позначки часу.
+Отримує змінені записи з усіх 12 доменних таблиць з моменту вказаної часової позначки.
 
 - **Автентифікація:** Обов'язкова
 - **Параметри запиту:**
-  - `since` *(рядок, ISO 8601)*: Позначка часу останньої успішної локальної синхронізації. Приклад: `?since=2026-10-27T12:00:00.000Z`.
+  - `since` *(string, ISO 8601)*: Часова позначка останньої успішної локальної синхронізації. Приклад: `?since=2026-10-27T12:00:00.000Z`.
 - **Відповідь (`200 OK`):**
 ```json
 {
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Передає локально створені або змінені записи на сервер із використанням операції злиття upsert.
+Надсилає створені або змінені локально записи на сервер із об'єднанням upsert.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -207,7 +207,7 @@ Accept: application/json
 ## 5. Зашифроване сховище Google Drive (`/api/drive`)
 
 ### `GET /api/drive/status`
-Перевіряє, чи надав поточний користувач дозвіл на персональне сховище резервних копій у Google Drive.
+Перевіряє, чи поточний користувач авторизував особисте сховище резервних копій Google Drive.
 
 - **Автентифікація:** Обов'язкова
 - **Відповідь (`200 OK`):**
@@ -220,10 +220,10 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Завантажує зашифрований корисний навантаження (payload) у захищену `appDataFolder` користувача.
+Вивантажує зашифрований корисний навантаження у ізольовану `appDataFolder` користувача.
 
-- **Автентифікація:** Обов'язкова
-- **Тіло запиту (Request Body):**
+- **Автентикація:** Обов'язкова
+- **Тіло запиту:**
 ```json
 {
   "encryptedData": "U2FsdGVkX19+...",
@@ -243,10 +243,10 @@ Accept: application/json
 ## 6. Двигун AI-асистента (`/api/gemini`)
 
 ### `POST /api/gemini/chat`
-Надає розмовний фінансовий аналіз та поради з оптимізації тарифів за допомогою Google Gemini API.
+Надає розмовний фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
 
-- **Автентифікація:** Обов'язкова
-- **Тіло запиту (Request Body):**
+- **Автентикація:** Обов'язкова
+- **Тіло запиту:**
 ```json
 {
   "message": "How can I reduce my electric bill under a 2-tier day/night tariff?",
@@ -280,9 +280,9 @@ Accept: application/json
 | `401` | Unauthorized | Відсутній або прострочений Bearer JWT token. |
 | `403` | Forbidden | Недостатньо прав доступу згідно з Row Level Security. |
 | `404` | Not Found | Запитану сутність не знайдено. |
-| `429` | Too Many Requests | Перевищено ліміт запитів (Максимум 100 запитів / хвилина). |
+| `429` | Too Many Requests | Перевищено ліміт запитів (максимум 100 запитів / хвилину). |
 | `500` | Internal Server Error | Збій бази даних або необроблений виняток. |
 
 ---
 
-*Для інтерактивного ознайомлення імпортуйте [openapi.yaml](openapi.yaml) у Swagger Editor або Postman.*
+*Для інтерактивного дослідження імпортуйте [openapi.yaml](openapi.yaml) у Swagger Editor або Postman.*
