@@ -6,9 +6,9 @@ order: 100
 status: active
 version: 0.1.0
 title: Novus Life — Справочник по REST API и руководство по интеграции
-description: '> **Версия:** 1.0.0-beta Enterprise Edition > **Базовый URL:** https://novus-life.online/api
-  (Production) или http://localhost:3001/api (Локальная разработка) > **Аутентификация:**
-  Bearer Tok...'
+description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
+  (Production) или http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
+  Tok...'
 last_updated: '2026-10-27'
 source_locale: en
 locale: ru
@@ -17,10 +17,10 @@ source_branch: main
 source_path: docs/API_REFERENCE.md
 managed_by: sync_private_docs
 ---
-# Novus-Life — Справочник по REST API и руководство по интеграции
+# Novus-Life — Справочник REST API и руководство по интеграции
 
 > **Версия:** 1.0.0-beta Enterprise Edition  
-> **Базовый URL:** `https://novus-life.online/api` (Production) или `http://localhost:3001/api` (локальная разработка)  
+> **Базовый URL:** `https://novus-life.online/api` (Продакшн) или `http://localhost:3001/api` (Локальная разработка)  
 > **Аутентификация:** Bearer Token (`Authorization: Bearer <JWT>`)  
 > **Контракт OpenAPI 3.1:** Доступен в [openapi.yaml](openapi.yaml) и [openapi.json](openapi.json)
 
@@ -29,7 +29,7 @@ managed_by: sync_private_docs
 ## 1. Глобальные стандарты запросов и ответов
 
 ### Стандартные заголовки
-Для всех эндпоинтов API, требующих аутентификации, необходимы следующие заголовки:
+Все эндпоинты API, требующие аутентификации, используют следующие заголовки:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
@@ -39,7 +39,7 @@ Accept: application/json
 ### Стандартный формат ответа об ошибке
 ```json
 {
-  "error": "Краткое описание ошибки, понятное человеку",
+  "error": "Short human-readable error description",
   "code": "INVALID_CREDENTIALS",
   "details": []
 }
@@ -47,12 +47,12 @@ Accept: application/json
 
 ---
 
-## 2. Состояние и диагностика
+## 2. Работоспособность и диагностика
 
 ### `GET /api/health`
-Проверяет время непрерывной работы бэкенд-процесса и статус пула соединений с PostgreSQL.
+Проверяет время непрерывной работы бэкенд-процесса и статус пула соединений PostgreSQL.
 
-- **Аутентификация:** Отсутствует (публичный эндпоинт)
+- **Аутентификация:** Отсутствует (Публичный)
 - **Ответ (`200 OK`):**
 ```json
 {
@@ -69,7 +69,7 @@ Accept: application/json
 ## 3. Аутентификация и управление учетными записями (`/api/auth`)
 
 ### `POST /api/auth/register`
-Создает новую учетную запись пользователя с хешированием пароля с добавлением «соли» (`bcryptjs`).
+Создает новую учетную запись пользователя с хешированием пароля с добавлением соли (`bcryptjs`).
 
 - **Тело запроса:**
 ```json
@@ -94,7 +94,7 @@ Accept: application/json
 ```
 
 ### `POST /api/auth/login`
-Аутентифицирует учетные данные пользователя и выдает подписанный JWT-токен.
+Выполняет аутентификацию учетных данных пользователя и выдает подписанный JWT-токен.
 
 - **Тело запроса:**
 ```json
@@ -141,7 +141,7 @@ Accept: application/json
 
 - **Аутентификация:** Требуется
 - **Параметры запроса:**
-  - `since` *(string, ISO 8601)*: Метка времени последней успешной локальной синхронизации. Пример: `?since=2026-10-27T12:00:00.000Z`.
+  - `since` *(строка, ISO 8601)*: Метка времени последней успешной локальной синхронизации. Пример: `?since=2026-10-27T12:00:00.000Z`.
 - **Ответ (`200 OK`):**
 ```json
 {
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Отправляет созданные или измененные локально записи на сервер с применением слияния типа upsert.
+Отправляет созданные или измененные локально записи на сервер с использованием слияния upsert.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Загружает зашифрованный JSON-пакет в изолированную папку пользователя `appDataFolder`.
+Загружает зашифрованный JSON-пакет в изолированную папку `appDataFolder` пользователя.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -279,9 +279,9 @@ Accept: application/json
 | `400` | Bad Request | Некорректное тело JSON или неверный параметр. |
 | `401` | Unauthorized | Отсутствует или истек срок действия Bearer JWT token. |
 | `403` | Forbidden | Недостаточно прав в соответствии с Row Level Security. |
-| `404` | Not Found | Запрошенная сущность не существует. |
+| `404` | Not Found | Запрашиваемая сущность не существует. |
 | `429` | Too Many Requests | Превышен лимит запросов (максимум 100 запросов в минуту). |
-| `500` | Internal Server Error | Сбой базы данных или необработанное исключение. |
+| `500` | Internal Server Error | сбой базы данных или необрабатываемое исключение. |
 
 ---
 
