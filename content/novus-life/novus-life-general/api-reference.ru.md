@@ -5,10 +5,10 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus-Life — Справочник по REST API и руководство по интеграции
-description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
-  (Production) или http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
-  Tok...'
+title: Novus Life — Справочник по REST API и руководство по интеграции
+description: '> **Версия:** 1.0.0-beta Enterprise Edition > **Базовый URL:** https://novus-life.online/api
+  (Production) или http://localhost:3001/api (Локальная разработка) > **Аутентификация:**
+  Bearer Tok...'
 last_updated: '2026-10-27'
 source_locale: en
 locale: ru
@@ -39,7 +39,7 @@ Accept: application/json
 ### Стандартный формат ответа об ошибке
 ```json
 {
-  "error": "Краткое понятное описание ошибки",
+  "error": "Краткое описание ошибки, понятное человеку",
   "code": "INVALID_CREDENTIALS",
   "details": []
 }
@@ -47,12 +47,12 @@ Accept: application/json
 
 ---
 
-## 2. Состояние системы и диагностика
+## 2. Состояние и диагностика
 
 ### `GET /api/health`
-Проверяет время работы бэкенд-процесса и статус пула соединений с PostgreSQL.
+Проверяет время непрерывной работы бэкенд-процесса и статус пула соединений с PostgreSQL.
 
-- **Аутентификация:** Отсутствует (публичный доступ)
+- **Аутентификация:** Отсутствует (публичный эндпоинт)
 - **Ответ (`200 OK`):**
 ```json
 {
@@ -94,7 +94,7 @@ Accept: application/json
 ```
 
 ### `POST /api/auth/login`
-Выполняет аутентификацию учетных данных пользователя и выдает подписанный JWT-токен.
+Аутентифицирует учетные данные пользователя и выдает подписанный JWT-токен.
 
 - **Тело запроса:**
 ```json
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Отправляет созданные или измененные локально записи на сервер с использованием слияния типа upsert.
+Отправляет созданные или измененные локально записи на сервер с применением слияния типа upsert.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -204,10 +204,10 @@ Accept: application/json
 
 ---
 
-## 5. Google Drive Encrypted Vault (`/api/drive`)
+## 5. Зашифрованное хранилище Google Drive (`/api/drive`)
 
 ### `GET /api/drive/status`
-Проверяет, авторизовал ли текущий пользователь персональное хранилище резервных копий в Google Drive.
+Проверяет, авторизовал ли текущий пользователь персональное хранилище резервных копий на Google Drive.
 
 - **Аутентификация:** Требуется
 - **Ответ (`200 OK`):**
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Загружает зашифрованный JSON-пайлоад в изолированную `appDataFolder` пользователя.
+Загружает зашифрованный JSON-пакет в изолированную папку пользователя `appDataFolder`.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -279,9 +279,9 @@ Accept: application/json
 | `400` | Bad Request | Некорректное тело JSON или неверный параметр. |
 | `401` | Unauthorized | Отсутствует или истек срок действия Bearer JWT token. |
 | `403` | Forbidden | Недостаточно прав в соответствии с Row Level Security. |
-| `404` | Not Found | Запрашиваемая сущность не существует. |
+| `404` | Not Found | Запрошенная сущность не существует. |
 | `429` | Too Many Requests | Превышен лимит запросов (максимум 100 запросов в минуту). |
-| `500` | Internal Server Error | сбой базы данных или необрабатываемое исключение. |
+| `500` | Internal Server Error | Сбой базы данных или необработанное исключение. |
 
 ---
 
