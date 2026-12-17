@@ -5,7 +5,7 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus Life — Справочник по REST API и руководство по интеграции
+title: Novus-Life — Справочник по REST API и руководство по интеграции
 description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
   (Production) или http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
   Tok...'
@@ -17,10 +17,10 @@ source_branch: main
 source_path: docs/API_REFERENCE.md
 managed_by: sync_private_docs
 ---
-# Novus Life — Справочник REST API и руководство по интеграции
+# Novus-Life — Справочник по REST API и руководство по интеграции
 
 > **Версия:** 1.0.0-beta Enterprise Edition  
-> **Базовый URL:** `https://novus-life.online/api` (Продакшн) или `http://localhost:3001/api` (Локальная разработка)  
+> **Базовый URL:** `https://novus-life.online/api` (Production) или `http://localhost:3001/api` (локальная разработка)  
 > **Аутентификация:** Bearer Token (`Authorization: Bearer <JWT>`)  
 > **Контракт OpenAPI 3.1:** Доступен в [openapi.yaml](openapi.yaml) и [openapi.json](openapi.json)
 
@@ -39,7 +39,7 @@ Accept: application/json
 ### Стандартный формат ответа об ошибке
 ```json
 {
-  "error": "Короткое описание ошибки, понятное человеку",
+  "error": "Краткое понятное для человека описание ошибки",
   "code": "INVALID_CREDENTIALS",
   "details": []
 }
@@ -50,9 +50,9 @@ Accept: application/json
 ## 2. Состояние и диагностика
 
 ### `GET /api/health`
-Проверяет время безотказной работы бэкенд-процесса и статус пула соединений PostgreSQL.
+Проверяет время работы бэкенд-процесса и статус пула соединений с PostgreSQL.
 
-- **Аутентификация:** Не требуется (Публичный)
+- **Аутентификация:** Отсутствует (публичный эндпоинт)
 - **Ответ (`200 OK`):**
 ```json
 {
@@ -94,7 +94,7 @@ Accept: application/json
 ```
 
 ### `POST /api/auth/login`
-Аутентифицирует учетные данные пользователя и выдает подписанный JWT-токен.
+Выполняет аутентификацию учетных данных пользователя и выдает подписанный JWT-токен.
 
 - **Тело запроса:**
 ```json
@@ -137,11 +137,11 @@ Accept: application/json
 Протокол синхронизации координирует состояние между клиентской IndexedDB (`Dexie.js`) и основной базой данных PostgreSQL.
 
 ### `GET /api/sync`
-Получает измененные записи по всем 12 доменным таблицам с момента указанной метки времени.
+Получает измененные записи по всем 12 доменным таблицам с момента указанной временной метки.
 
 - **Аутентификация:** Требуется
 - **Параметры запроса:**
-  - `since` *(string, ISO 8601)*: Метка времени последней успешной локальной синхронизации. Пример: `?since=2026-10-27T12:00:00.000Z`.
+  - `since` *(string, ISO 8601)*: Временная метка последней успешной локальной синхронизации. Пример: `?since=2026-10-27T12:00:00.000Z`.
 - **Ответ (`200 OK`):**
 ```json
 {
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Отправляет созданные или измененные локально записи на сервер с использованием слияния типа upsert.
+Отправляет локально созданные или измененные записи на сервер с применением слияния типа upsert.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -204,7 +204,7 @@ Accept: application/json
 
 ---
 
-## 5. Зашифрованное хранилище Google Drive (`/api/drive`)
+## 5. Google Drive Encrypted Vault (`/api/drive`)
 
 ### `GET /api/drive/status`
 Проверяет, авторизовал ли текущий пользователь персональное хранилище резервных копий на Google Drive.
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Загружает зашифрованный JSON-пакет в изолированную папку `appDataFolder` пользователя.
+Загружает зашифрованный JSON-пайлоуд в изолированную папку пользователя `appDataFolder`.
 
 - **Аутентификация:** Требуется
 - **Тело запроса:**
@@ -240,7 +240,7 @@ Accept: application/json
 
 ---
 
-## 6. AI Assistant Engine (`/api/gemini`)
+## 6. Движок ИИ-ассистента (`/api/gemini`)
 
 ### `POST /api/gemini/chat`
 Предоставляет интерактивный финансовый анализ и рекомендации по оптимизации тарифов с использованием Google Gemini API.
@@ -279,9 +279,9 @@ Accept: application/json
 | `400` | Bad Request | Некорректное тело JSON или неверный параметр. |
 | `401` | Unauthorized | Отсутствует или истек срок действия Bearer JWT token. |
 | `403` | Forbidden | Недостаточно прав в соответствии с Row Level Security. |
-| `404` | Not Found | Запрашиваемая сущность не существует. |
-| `429` | Too Many Requests | Превышен лимит запросов (максимум 100 запросов в минуту). |
-| `500` | Internal Server Error | сбой базы данных или необрабатываемое исключение. |
+| `404` | Not Found | Запрошенная сущность не существует. |
+| `429` | Too Many Requests | Превышен лимит запросов (Максимум 100 запросов / минута). |
+| `500` | Internal Server Error | Сбой базы данных или необрабатываемое исключение. |
 
 ---
 
