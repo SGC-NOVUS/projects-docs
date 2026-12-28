@@ -5,10 +5,10 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus-Life — Довідник REST API та посібник з інтеграції
-description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
-  (Production) або http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
-  Tok...'
+title: Novus Life — Довідник з REST API та посібник з інтеграції
+description: '> **Версія:** 1.0.0-beta Enterprise Edition > **Базовий URL:** https://novus-life.online/api
+  (Продуктивне середовище) або http://localhost:3001/api (Локальна розробка) > **Автентифікація:**
+  Bearer Tok...'
 last_updated: '2026-10-27'
 source_locale: en
 locale: uk
@@ -17,29 +17,29 @@ source_branch: main
 source_path: docs/API_REFERENCE.md
 managed_by: sync_private_docs
 ---
-# Novus Life — Довідник REST API та Посібник з інтеграції
+# Novus Life — Довідник REST API та посібник з інтеграції
 
 > **Версія:** 1.0.0-beta Enterprise Edition  
-> **Базовий URL:** `https://novus-life.online/api` (Продакшн) або `http://localhost:3001/api` (Локальна розробка)  
-> **Аутентификація:** Bearer Token (`Authorization: Bearer <JWT>`)  
-> **Контракт OpenAPI 3.1:** Доступно в [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
+> **Базова URL-адреса:** `https://novus-life.online/api` (Production) або `http://localhost:3001/api` (Local Dev)  
+> **Автентифікація:** Bearer Token (`Authorization: Bearer <JWT>`)  
+> **Контракт OpenAPI 3.1:** Доступний у [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
 
 ---
 
 ## 1. Глобальні стандарти запитів та відповідей
 
 ### Стандартні заголовки
-Усі захищені кінцеві точки API вимагають наявності таких заголовків:
+Усі автентифіковані кінцеві точки API вимагають наступних заголовків:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
 Accept: application/json
 ```
 
-### Стандартний формат відповіді про помилку
+### Стандартний формат відповіді з помилкою
 ```json
 {
-  "error": "Короткий опис помилки, зрозумілий людині",
+  "error": "Short human-readable error description",
   "code": "INVALID_CREDENTIALS",
   "details": []
 }
@@ -47,12 +47,12 @@ Accept: application/json
 
 ---
 
-## 2. Працездатність та діагностика
+## 2. Стан системи та діагностика
 
 ### `GET /api/health`
-Перевіряє час безперебійної роботи бекенд-процесу та статус пулу підключень PostgreSQL.
+Перевіряє час безперервної роботи бекенд-процесу та стан пулу з'єднань PostgreSQL.
 
-- **Аутентифікація:** Відсутня (Публічний)
+- **Автентифікація:** Відсутня (публічний)
 - **Відповідь (`200 OK`):**
 ```json
 {
@@ -69,7 +69,7 @@ Accept: application/json
 ## 3. Автентифікація та управління обліковими записами (`/api/auth`)
 
 ### `POST /api/auth/register`
-Створює новий обліковий запис користувача з хешуванням пароля із солюванням (`bcryptjs`).
+Створює новий обліковий запис користувача з хешуванням пароля із сіллю (`bcryptjs`).
 
 - **Тіло запиту:**
 ```json
@@ -94,7 +94,7 @@ Accept: application/json
 ```
 
 ### `POST /api/auth/login`
-Автентифікує облікові дані користувача та видає підписаний JWT токен.
+Автентифікує облікові дані користувача та видає підписаний токен JWT.
 
 - **Тіло запиту:**
 ```json
@@ -137,11 +137,11 @@ Accept: application/json
 Протокол синхронізації координує стан між клієнтською IndexedDB (`Dexie.js`) та основною базою даних PostgreSQL.
 
 ### `GET /api/sync`
-Отримує змінені записи у всіх 12 доменних таблицях починаючи з наданої позначки часу.
+Отримує змінені записи з усіх 12 доменних таблиць з моменту вказаної часової позначки.
 
 - **Автентифікація:** Обов'язкова
 - **Параметри запиту:**
-  - `since` *(рядок, ISO 8601)*: Позначка часу останньої успішної локальної синхронізації. Приклад: `?since=2026-10-27T12:00:00.000Z`.
+  - `since` *(string, ISO 8601)*: Часова позначка останньої успішної локальної синхронізації. Приклад: `?since=2026-10-27T12:00:00.000Z`.
 - **Відповідь (`200 OK`):**
 ```json
 {
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Передає локально створені або змінені записи на сервер з використанням злиття типу upsert.
+Надсилає локально створені або змінені записи на сервер із злиттям upsert.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -204,10 +204,10 @@ Accept: application/json
 
 ---
 
-## 5. Google Drive Encrypted Vault (`/api/drive`)
+## 5. Зашифроване сховище Google Drive (`/api/drive`)
 
 ### `GET /api/drive/status`
-Перевіряє, чи поточний користувач надав дозвіл на персональне сховище резервних копій у Google Drive.
+Перевіряє, чи поточний користувач авторизував персональне сховище резервних копій Google Drive.
 
 - **Автентифікація:** Обов'язкова
 - **Відповідь (`200 OK`):**
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Завантажує зашифрований JSON-корисний навантаження (payload) до ізольованої `appDataFolder` користувача.
+Завантажує зашифроване JSON-навантаження до ізольованої `appDataFolder` користувача.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -243,7 +243,7 @@ Accept: application/json
 ## 6. Рушій AI-асистента (`/api/gemini`)
 
 ### `POST /api/gemini/chat`
-Надає розмовний фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
+Надає діалоговий фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -270,17 +270,17 @@ Accept: application/json
 
 ---
 
-## 7. HTTP Status Codes & Error Handling
+## 7. Коди стану HTTP та обробка помилок
 
-| Code | Status | Meaning |
+| Код | Статус | Значення |
 | :---: | :--- | :--- |
-| `200` | OK | Запит успішно виконано. |
+| `200` | OK | Запит виконано успішно. |
 | `201` | Created | Ресурс успішно створено. |
-| `400` | Bad Request | Некоректне тіло JSON або недійсний параметр. |
-| `401` | Unauthorized | Відсутній або прострочений Bearer JWT токен. |
-| `403` | Forbidden | Недостатньо прав доступу згідно з Row Level Security. |
-| `404` | Not Found | Запитана сутність не існує. |
-| `429` | Too Many Requests | Перевищено ліміт запитів (Максимум 100 запитів / хвилину). |
+| `400` | Bad Request | Некоректно сформоване тіло JSON або недійсний параметр. |
+| `401` | Unauthorized | Відсутній або прострочений токен Bearer JWT. |
+| `403` | Forbidden | Недостатньо прав у межах Row Level Security. |
+| `404` | Not Found | Запитувана сутність не існує. |
+| `429` | Too Many Requests | Перевищено ліміт запитів (макс. 100 запитів / хвилину). |
 | `500` | Internal Server Error | Збій бази даних або необроблений виняток. |
 
 ---
