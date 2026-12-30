@@ -5,9 +5,9 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus Life — Довідник з REST API та посібник з інтеграції
+title: Novus Life — Довідник REST API та посібник з інтеграції
 description: '> **Версія:** 1.0.0-beta Enterprise Edition > **Базовий URL:** https://novus-life.online/api
-  (Продакшн) або http://localhost:3001/api (Локальна розробка) > **Автентифікація:**
+  (Production) або http://localhost:3001/api (Локальна розробка) > **Автентифікація:**
   Bearer Tok...'
 last_updated: '2026-10-27'
 source_locale: en
@@ -17,10 +17,10 @@ source_branch: main
 source_path: docs/API_REFERENCE.md
 managed_by: sync_private_docs
 ---
-# Novus Life — Довідник з REST API та посібник з інтеграції
+# Novus Life — Довідник REST API та посібник з інтеграції
 
 > **Версія:** 1.0.0-beta Enterprise Edition  
-> **Базовий URL:** `https://novus-life.online/api` (Production) або `http://localhost:3001/api` (Local Dev)  
+> **Базова URL-адреса:** `https://novus-life.online/api` (Production) або `http://localhost:3001/api` (Локальна розробка)  
 > **Автентифікація:** Bearer Token (`Authorization: Bearer <JWT>`)  
 > **Контракт OpenAPI 3.1:** Доступний у [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
 
@@ -29,7 +29,7 @@ managed_by: sync_private_docs
 ## 1. Глобальні стандарти запитів та відповідей
 
 ### Стандартні заголовки
-Усі автентифіковані ендпоінти API вимагають наявності таких заголовків:
+Усі автентифіковані кінцеві точки API вимагають наступних заголовків:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
@@ -47,12 +47,12 @@ Accept: application/json
 
 ---
 
-## 2. Моніторинг стану та діагностика
+## 2. Стан системи та діагностика
 
 ### `GET /api/health`
-Перевіряє час безперервної роботи (uptime) бекенд-процесу та стан пулу з'єднань PostgreSQL.
+Перевіряє час безперервної роботи бекенд-процесу та стан пулу з'єднань PostgreSQL.
 
-- **Автентифікація:** Відсутня (Публічна)
+- **Автентифікація:** Не потрібна (Публічний доступ)
 - **Відповідь (`200 OK`):**
 ```json
 {
@@ -69,7 +69,7 @@ Accept: application/json
 ## 3. Автентифікація та управління обліковими записами (`/api/auth`)
 
 ### `POST /api/auth/register`
-Створює новий обліковий запис користувача з хешуванням пароля із сіллю (`bcryptjs`).
+Створює новий обліковий запис користувача з гешуванням пароля із сіллю (`bcryptjs`).
 
 - **Тіло запиту:**
 ```json
@@ -132,7 +132,7 @@ Accept: application/json
 
 ---
 
-## 4. Мультитенантна дельта-синхронізація (`/api/sync`)
+## 4. Мультитенентна дельта-синхронізація (`/api/sync`)
 
 Протокол синхронізації координує стан між клієнтською IndexedDB (`Dexie.js`) та основною базою даних PostgreSQL.
 
@@ -172,7 +172,7 @@ Accept: application/json
 ```
 
 ### `POST /api/sync`
-Передає локально створені або змінені записи на сервер із використанням злиття типу upsert.
+Надсилає локально створені або змінені записи на сервер із об'єднанням upsert.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -204,10 +204,10 @@ Accept: application/json
 
 ---
 
-## 5. Google Drive Encrypted Vault (`/api/drive`)
+## 5. Зашифроване сховище Google Drive (`/api/drive`)
 
 ### `GET /api/drive/status`
-Перевіряє, чи поточний користувач надав дозвіл на персональне сховище резервних копій у Google Drive.
+Перевіряє, чи поточний користувач авторизував особисте сховище резервних копій Google Drive.
 
 - **Автентифікація:** Обов'язкова
 - **Відповідь (`200 OK`):**
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Завантажує зашифрований корисний навантаження у вигляді JSON у ізольовану `appDataFolder` користувача.
+Завантажує зашифроване корисне навантаження JSON в ізольовану папку користувача `appDataFolder`.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -240,10 +240,10 @@ Accept: application/json
 
 ---
 
-## 6. Двигун AI-асистента (`/api/gemini`)
+## 6. Рушій AI-асистента (`/api/gemini`)
 
 ### `POST /api/gemini/chat`
-Забезпечує інтерактивний фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
+Надає діалоговий фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -270,19 +270,19 @@ Accept: application/json
 
 ---
 
-## 7. HTTP-коди стану та обробка помилок
+## 7. Коди стану HTTP та обробка помилок
 
 | Код | Статус | Значення |
 | :---: | :--- | :--- |
 | `200` | OK | Запит успішно виконано. |
 | `201` | Created | Ресурс успішно створено. |
-| `400` | Bad Request | Некоректний тіло JSON або недійсний параметр. |
-| `401` | Unauthorized | Відсутній або прострочений Bearer JWT token. |
-| `403` | Forbidden | Недостатньо прав згідно з політикою Row Level Security. |
-| `404` | Not Found | Запитану сутність не знайдено. |
-| `429` | Too Many Requests | Перевищено ліміт запитів (Макс. 100 запитів / хвилину). |
+| `400` | Bad Request | Некоректний формат тіла JSON або недійсний параметр. |
+| `401` | Unauthorized | Відсутній або прострочений токен Bearer JWT. |
+| `403` | Forbidden | Недостатньо прав доступу відповідно до Row Level Security. |
+| `404` | Not Found | Запитувана сутність не існує. |
+| `429` | Too Many Requests | Перевищено ліміт запитів (макс. 100 запитів / хвилину). |
 | `500` | Internal Server Error | Збій бази даних або необроблений виняток. |
 
 ---
 
-*Для інтерактивного ознайомлення імпортуйте [openapi.yaml](openapi.yaml) у Swagger Editor або Postman.*
+*Для інтерактивного дослідження імпортуйте [openapi.yaml](openapi.yaml) у Swagger Editor або Postman.*
