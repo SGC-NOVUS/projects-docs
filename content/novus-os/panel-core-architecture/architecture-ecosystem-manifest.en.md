@@ -4,79 +4,93 @@ cluster: novus-os
 category: panel-core-architecture
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: NOVUS-OS Ecosystem Manifest
 description: '**Status:** normative cross-repository architecture contract **Scope:**
-  panel-core, agent-core, and installer **Canonical source:** this document is authored
-  in panel-core/docs/...'
-last_updated: '2026-10-05'
+  panel-core, agent-core, installer, and modules **Canonical source:** this document
+  is authored in panel-c...'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/panel-core
-source_branch: main
+source_branch: GO
 source_path: docs/architecture/ECOSYSTEM_MANIFEST.md
 managed_by: sync_private_docs
 ---
 # NOVUS-OS Ecosystem Manifest
 
 **Status:** normative cross-repository architecture contract  
-**Scope:** `panel-core`, `agent-core`, and `installer`  
-**Canonical source:** this document is authored in `panel-core/docs/architecture/` and synchronized verbatim to the root of each repository.
+**Scope:** `panel-core`, `agent-core`, `installer`, and `modules`  
+**Canonical source:** this document is authored in `panel-core/docs/architecture/ECOSYSTEM_MANIFEST.md` and synchronized verbatim to `panel-core/ECOSYSTEM_MANIFEST.md` and `agent-core/ECOSYSTEM_MANIFEST.md`.
+
+## Policy: No AI Authorship References
+
+- Repositories in this ecosystem must not contain statements that code was authored, generated, or developed by AI assistants.
+- This prohibition applies to source files, documentation, manifests, release notes, and changelogs.
+- During cross-repo synchronization, remove AI-authorship or AI-generation attribution strings if present.
+
+## Policy: Documentation Language, Sanitization & Placeholders
+
+- Author all public and repository documentation in **English** as the Single Source of Truth; localization into other languages (such as `ru` and `uk`) is generated downstream via `projects-docs`.
+- Never place real production domains, IPs, tokens, private keys, or internal credentials in documentation prose or examples. Use neutral placeholders (`panel.domain.com`, `id.domain.com`, `docs.domain.com`, `node1.domain.com`, `admin@domain.com`, `security@domain.com`).
+- Public documentation (`docs/` exported to `projects-docs` and ingested via `POST /api/docs` into the portal database) covers user guides, operator/admin manuals, references, runbooks, FAQs, and sanitized security architecture. Internal audits, migration plans, evidence logs, and working notes remain strictly in `docs/dev/` (excluded from public export).
+- Document stubbed, preview-only, disabled-by-default, or deferred features honestly with explicit status notes.
 
 ## 1. Product Vision & Architecture Philosophy
 
-NOVUS-OS is a Web-OS for operating managed infrastructure through one browser-native control surface. It replaces fragmented external administration tools such as WinSCP and PuTTY with permissioned product workflows: file management, terminal access, service and container lifecycle, networking, backups, websites, databases, telemetry, and security administration.
+NOVUS-OS is a Web-OS for operating managed infrastructure through one browser-native control surface. It replaces fragmented external administration tools such as WinSCP and PuTTY with permissioned product workflows: file management, terminal access, service and container lifecycle, networking, backups, websites, databases, telemetry, identity/SSO, and security administration.
 
 The product has two complementary UI modes:
 
 | Mode | Purpose |
 | --- | --- |
 | **Dashboard** | Fast operational overview: health, telemetry, alerts, queues, inventory, and high-frequency actions. |
-| **WebDesktop** | A persistent, multi-tool workspace for authenticated operators, with routed panels for files, terminals, instances, websites, databases, and administration. |
+| **WebDesktop** | A persistent, multi-tool workspace for authenticated operators, with routed views for files, terminals, instances, websites, databases, and administration. |
 
-The frontend is a browser application with a shell, hash routing, lazy-loaded Vue feature modules, shared runtime UI services, i18n, and PWA lifecycle support. PWA is a delivery and resilience property of the Panel UI; it never transfers host authority to the browser.
+The frontend is a Vue 3.5 / Vite 8 / Tailwind CSS 4.3 SPA/PWA embedded directly inside the `novus-panel` Go binary (`core-go/web/dist` via `go:embed`). Identity self-service and OIDC pages are embedded inside the standalone `novus-id` Go binary (`core-go/internal/domains/novusid/web/dist`). PWA is a delivery and resilience property of the Panel UI; it never transfers host authority to the browser.
 
 Architecture follows strict control/data/bootstrap separation:
 
-1. The Panel decides *who may request what*, persists intent and state, and presents results.
-2. The Agent performs privileged, host-local work only after an authenticated transport request.
-3. The Installer prepares a host once, transfers durable ownership to Panel and Agent, then removes its own bootstrap surface.
+1. The Panel (`novus-panel` + `novus-id`) decides *who may request what*, persists intent and state in PostgreSQL 18, and presents results.
+2. The Agent (`novus-agent`) performs privileged, host-local work only after an authenticated transport request.
+3. The Installer (`novus-installer`) prepares a host once, transfers durable ownership to Panel and Agent, then removes its own bootstrap surface.
 
-## 2. Tripartite Boundary Matrix
+## 2. Tripartite Boundary Matrix (+ Modules)
 
 | Repository / role | Allowed and owned | Strictly prohibited |
 | --- | --- | --- |
-| **`panel-core` - Brain / Control-Plane** | PHP application, Vue/PWA UI, PostgreSQL-backed product state, IAM/OIM policy evaluation, API routing, orchestration, audit trails, command intent, connection metadata, business rules, and presentation of Agent results. | Direct root-level host administration; direct Docker socket use; raw host filesystem mutation; local PTY ownership; embedding privileged Bash or `sudo` workflows as a replacement for Agent RPC. New code must use the Agent facade and typed transport contracts. |
-| **`agent-core` - Hands and feet / Data-Plane** | Long-running Go daemon, authenticated gRPC services, host probes, Docker and system operations, VFS enforcement, container filesystem operations, PTY streaming, telemetry collection, and management of canonical instance volumes. | Web UI, browser session/authentication flows, product IAM/OIM policy decisions, PostgreSQL control-plane state, business workflow orchestration, or direct coupling to Panel internals and database schema. |
-| **`installer` - Ephemeral bootstrapper** | Root-only preflight, dependency installation, download and verification of versioned release artifacts, initial deployment/configuration, initial secrets/bootstrap manifest, terminal installation progress, and post-install health check. | Becoming a permanent service, acting as the Panel runtime, retaining user credentials after completion, implementing ongoing host lifecycle operations, or remaining on a successful production host. |
+| **`panel-core` - Brain / Control-Plane** | Pure Go binaries (`novus-panel`, `novus-id`), embedded Vue 3/PWA UI, PostgreSQL 18 product state (`novus_os`, `novus_id`, `novus_sd`), IAM/OIM policy evaluation, REST/WebSocket/OIDC routing, background workers, audit trails, command intent, connection metadata, business rules, and presentation of Agent results. | Direct root-level host administration; direct Docker socket use; raw host filesystem mutation; local PTY ownership; embedding privileged Bash or `sudo` workflows as a replacement for Agent RPC. New code must use the Agent transport client and typed protobuf contracts. |
+| **`agent-core` - Hands and feet / Data-Plane** | Long-running Go daemon (`novus-agent`), diagnostic probe (`novus-grpc-probe`), authenticated gRPC services, host probes, Docker and system operations, VFS enforcement, container filesystem operations, PTY streaming, telemetry collection, Nginx preset/conflict management, SFTP compatibility listener, and management of canonical instance volumes. | Web UI, browser session/authentication flows, product IAM/OIM policy decisions, PostgreSQL control-plane state, business workflow orchestration, or direct coupling to Panel internals and database schema. |
+| **`installer` - Ephemeral bootstrapper** | Root-only preflight, dependency installation, download and verification of versioned release artifacts, initial PostgreSQL setup/migrations, `master.sealed` + internal ECDSA P-256 mTLS CA provisioning, initial admin bootstrap (`NID-0000000` / `global_admin`), local agent pre-pairing, terminal installation progress, and post-install health check. | Becoming a permanent service, acting as the Panel runtime, retaining user credentials after completion, implementing ongoing host lifecycle operations, or remaining on a successful production host. |
+| **`modules` - Plugin & Contract Registry** | Module manifests (`module.json`), release archives, checksums/signatures, `registry/index.json`, `contracts/panel-agent-api.manifest.json`, module docs/locales, and packaging/validation automation. | Bypassing `platform_contract` verification, shipping unsigned production plugin releases, or embedding undocumented control-plane privileges. |
 
-The Installer owns a temporary setup protocol only: a token-gated embedded UI, `POST /api/setup`, and `GET /api/stream` for text status frames and binary PTY output. This is not a Panel-to-Agent control channel and does not grant the browser any durable host authority.
+The Installer owns a temporary setup protocol only: a token-gated embedded HTTP UI, `GET /api/locales/{lang}`, `POST /api/setup`, and `GET /api/stream` for JSON status frames and raw binary PTY output. This is not a Panel-to-Agent control channel and does not grant the browser any durable host authority.
 
 ### Panel Domain Ownership
 
-`panel-core/app/Modules` is the Panel's application boundary. Its domains are `SystemCore`, `SecurityIAM`, `RuntimeInstances`, `WebsitesVHosts`, `Databases`, `MonitoringTelemetry`, `FilesVFS`, `AgentTransportFederation`, and `PlatformOps`.
+`panel-core/core-go/internal/domains/` is the Panel's active Go application boundary (24 domains): `agents`, `backups`, `branding`, `dashboard`, `databases`, `events`, `iam`, `identity`, `ims`, `instances`, `monitoring`, `networkchannels`, `nomenclature`, `novusid`, `novusidadmin`, `profile`, `runtime`, `scheduler`, `security`, `settings`, `setup`, `terminal`, `transport`, and `users`.
 
-`routes/api.php` composes the public HTTP contract from those module route files. Controllers are HTTP/permission adapters; services own business behavior; `NovusAgentClient` and its direct/federated drivers are the canonical Panel-to-Agent integration surface.
+HTTP routes are composed in the Go server routers (`novus-panel`: 597 registrations; standalone `novus-id`: 80 registrations) and verified against `docs/api-reference/openapi_3.1.yaml` via `core-go/cmd/audit-go-openapi -strict`. The legacy PHP backend tree (`app/`, `bootstrap/`, `config/`, `routes/api.php`, `resources/views/`) was removed in commit `f68b3b8`.
 
 ### Compatibility Debt Is Not Authority
 
-The Panel contains legacy local shell/Docker access paths, including `DashboardController` and a local container-log fallback. They are compatibility debt, not precedent. They must not be copied, extended, or used for new functionality. A replacement must preserve the external HTTP contract while relocating execution to the Agent transport boundary.
+Any remaining legacy compatibility paths, fallback scripts, or pre-Go release scaffolding (`composer.json`, `artisan`, `deploy/rollback-to-php.sh`, deferred v1.1 UI routes `bots`/`loader`/`matrices`) are transitional debt, not precedent. They must not be extended for new functionality.
 
 ## 3. Inter-Process Communication Contract
 
-Panel-to-Agent communication is gRPC-first. The authoritative protobuf definitions live in `agent-core/proto/`; the Panel uses raw protobuf codec and transport drivers only to implement those contracts. The current gRPC server registers `NovusAgent`, `NovusRuntimeSurface`, `InstanceService`, and `BackupService`.
+Panel-to-Agent communication is gRPC-first over TLS/mTLS. The authoritative protobuf definitions live in `agent-core/proto/` (`novus.proto`, `novus_fs.proto`, `novus_runtime_surface.proto`), mirrored selectively in `panel-core/core-go/proto/`. The live Agent gRPC server registers **5 services** plus standard `grpc.health.v1.Health`: `NovusAgent` (31/31 RPCs), `InstanceService` (24/24), `BackupService` (4/4), `NovusRuntimeSurface` (78/78), and `NovusFileSystem` (1/6 implemented: `ReadFileStream` only).
 
 | Aspect | Contract |
 | --- | --- |
-| Transport | TLS is mandatory for the Agent gRPC listener. Panel selects a direct or federated driver from node metadata; direct runtime operations are gRPC-first. HTTP fallback, where explicitly configured for compatibility, is not a contract for new features. |
-| Authentication | Each privileged request carries `x-panel-uuid`, `x-request-timestamp`, and `x-signature`. The Agent validates an HMAC-SHA256 over the protobuf payload followed by the timestamp, a 15-second default clock window, the Panel lock, replay protection, rate limits, and security audit logging before executing work. Pairing and standard gRPC health are the deliberately unsigned exceptions. |
-| Authorization | The Panel evaluates user IAM/OIM rights before issuing intent. The Agent enforces only its own narrow operation/scoping boundary and never treats browser input as authorization. |
-| Identity and correlation | Requests use node identity and a request UUID. Logs, events, errors, and state acknowledgements preserve that correlation ID across the boundary. |
-| Unary operations | Host information, container lifecycle, VFS, websites, SSL, system operations, backup operations, and telemetry queries use typed protobuf request/response messages. The Panel sends an Agent DSL, not raw Docker API payloads. |
-| Server streams | Instance provisioning and container pull progress use typed server streams; logs, telemetry, and other continuous outputs must follow bounded, cancellable stream contracts and preserve correlation IDs. |
-| Bidirectional PTY | Terminal input/output uses `NovusAgent.PtyStream` frames (`open`, `input`, `resize`, `output`, `exit`, `error`). The Agent permits only configured shell paths and starts commands without shell interpolation. The browser never opens an unauthenticated host PTY; the Panel authorizes and relays the user session through the Agent contract. |
+| Transport | TLS is mandatory for the Agent gRPC listener (`127.0.0.1:9443` by default on local installs). Mutual TLS (`NOVUS_AGENT_GRPC_CLIENT_CA`) is enforced when configured; the Agent also supports an outbound `panel_command_worker` pull/ack loop for `scheduler.task.execute`, `backup.dispatch`, and `monitoring.probe.execute`. |
+| Authentication | Each privileged gRPC request carries `x-panel-uuid`, `x-request-timestamp`, and `x-signature`. The Agent validates HMAC-SHA256 over the protobuf payload followed by the timestamp, a 15-second default clock window, the Panel lock, replay protection, token-bucket rate limits (`600/min`, burst `120`), and security audit logging before executing work. Pairing and standard gRPC health are the deliberately unsigned exceptions. |
+| Authorization | The Panel evaluates user IAM/OIM rights (7 seeded system roles: `viewer`, `operator`, `server_admin`, `db_manager`, `admin`, `global_admin`, `system_admin`, plus dynamic OIM policies and step-up `423`) before issuing intent. The Agent enforces only its own narrow operation/scoping boundary and never treats browser input as authorization. |
+| Identity and correlation | Requests use UUIDv7 node identity and request IDs. Logs, events, errors, and state acknowledgements preserve correlation across the boundary. |
+| Unary operations | Host information, container lifecycle, VFS, websites, SSL, system operations, backup operations, VM lifecycle, and telemetry queries use typed protobuf messages. Signed `ExecuteWebsiteIntent` dispatches scoped host intents without exposing raw Docker API payloads. |
+| Server streams | Instance provisioning and container pull progress use typed server streams; logs, telemetry, and continuous outputs follow bounded, cancellable stream contracts. |
+| Bidirectional PTY | Browser terminal traffic connects via ticket-gated `GET /ws/instances/{nid}/pty` on `novus-panel`, relayed to `novus-agent` (`NovusAgent.PtyStream` frames: `open`, `input`, `resize`, `output`, `exit`, `error` or `/api/servers/{id}/ws`). The Agent permits only configured shell paths without shell interpolation. |
 
-Neither repository may change protobuf service names, message fields, metadata names, signing rules, or stream semantics independently. A contract change requires coordinated source, generated/codec support, Panel call-site, Agent handler, and focused compatibility tests in the same release plan.
+Neither repository may change protobuf service names, message fields, metadata names, signing rules, or stream semantics independently. A contract change requires coordinated source, generated stubs, Panel call-sites, Agent handlers, and focused compatibility tests in the same release plan.
 
 ## 4. Storage & Filesystem Topology Standard
 
@@ -95,19 +109,29 @@ The canonical physical storage root for managed persistent data is:
 /www/containers -> /var/lib/novus/volumes/web
 ```
 
-The remaining host boundary is:
+The remaining host boundary on a Go-stack installation is:
 
 ```text
-/www/panel/                 # Deployed Panel application, never a tenant volume
-/www/sites/                 # Classic host-level sites, independently isolated
-/etc/novus/secrets/         # Secrets outside the web root
-/etc/novus/secrets/panel-novus.env
-/etc/novus/agent.yaml       # Encrypted Agent pairing state and master secret
-/etc/novus/tls/             # Agent gRPC TLS key material
-/etc/novus/manifest.json    # Durable bootstrap/host identity metadata
+/usr/local/bin/novus-panel              # Go control-plane binary (embedded SPA/PWA)
+/usr/local/bin/novus-id                 # Go standalone OIDC IdP binary (embedded SPA)
+/usr/local/bin/novus-agent              # Go data-plane daemon binary
+/opt/novus-deploy/                      # Deployed SQL migrations and helper scripts
+/var/lib/novus-panel/                   # Panel WorkingDirectory / StateDirectory (0700 novus:novus)
+/www/sites/                             # Classic host-level sites, independently isolated
+/etc/novus/secrets/                     # Secrets outside any web root (0750 root:novus)
+/etc/novus/secrets/novus-panel.env      # Panel production env (0640 root:novus)
+/etc/novus/secrets/novus-id.env         # IdP production env (0640 root:novus_id)
+/etc/novus/secrets/master.sealed        # Hardware-bound AES-256-GCM sealed master key (0640 root:novus)
+/etc/novus/secrets/module_registry_public_keys.json
+/etc/novus/panel-go/node.kek            # Node credential KEK (0600 novus:novus)
+/etc/novus/id-go/active.pem             # RSA-2048 OIDC signing key (0600 novus_id:novus_id)
+/etc/novus/agent.yaml                   # AES-256-GCM encrypted Agent pairing state (0600)
+/etc/novus/novus-agent.env              # Agent runtime environment (0600)
+/etc/novus/tls/                         # Internal ECDSA P-256 mTLS CA and node/client certs
+/etc/novus/manifest.json                # Durable bootstrap/host identity metadata (0600)
 ```
 
-Secrets must remain outside `/www/panel` and outside tenant/container mounts. In particular, production Panel configuration is loaded from `/etc/novus/secrets/panel-novus.env` with the least permissions needed by the Panel service (`0640 www-data:www-data` in the installer baseline); a `.env` file under `/www/panel` is a security violation. Agent state, TLS private keys, master keys, JWT material, and installer audit records are host secrets and must not be mounted into tenant containers. The Agent must resolve volume paths through its constrained VFS/instance rules and must not allow traversal between tenant roots, Panel files, or secret paths.
+Secrets must remain outside tenant/container mounts and web roots. Agent state, TLS private keys, master keys, KEK, RSA signing keys, JWT secrets, and installer audit records are host secrets and must not be mounted into tenant containers. The Agent must resolve volume paths through its constrained VFS/instance rules and must not allow traversal between tenant roots, system binaries, or secret paths.
 
 ### Current Implementation Variances
 
@@ -115,23 +139,26 @@ The following are audited facts, not approvals for new code:
 
 | Surface | Current fact | Required direction |
 | --- | --- | --- |
-| Panel host execution | Legacy `DashboardController` and local log compatibility paths still invoke Docker/shell locally. | Preserve the external API while moving execution to `NovusAgentClient` and typed Agent RPC. |
-| Agent VFS policy | `internal/grpcserver/server.go` currently constructs VFS with `AllowedRoots: []string{"/"}`. It preserves host-administrator access, but does not enforce the scoped-volume standard for ordinary runtime work. | Split policy explicitly into `host_admin` and scoped instance/site/game modes; default runtime scopes to `/var/lib/novus/volumes/*` and test symlink traversal. |
-| Agent contract source | The live server registers `BackupService`, while the checked-in source `.proto` files do not declare it; `NovusFileSystem` is declared but is not registered by the current server composition root. | Reconcile source `.proto`, generated stubs, server registration, Panel codec/call sites, and compatibility tests before changing either surface. |
-| Agent auxiliary transports | The current daemon also starts HTTP WebSocket-console and SSH/SFTP listeners for compatibility. | Treat them as Agent transport adapters, not a second product UI or policy layer; converge their authentication and scope checks with the gRPC boundary. |
-| Installer artifact integrity | The installer currently verifies basic download success/minimum size and archive readability, but does not yet enforce release checksums for every Panel and Agent artifact. | Obtain versioned release metadata and require SHA-256 verification before activating an artifact. |
-| Installer preflight | The runtime preflight currently gates only ports `80` and `443`; the installer master-plan requires parity checks for `8080` and `9443` too. | Validate all externally bound bootstrap and Agent ports before production installation, while retaining explicit `--dev` downgrade behavior. |
-| Installer session transport | The temporary setup server currently binds `:8080`, issues a 128-bit URL token, and sets an `HttpOnly`/`SameSite=Strict` cookie without the `Secure` attribute. | Keep the short-lived token gate, restrict exposure to the installation session, and complete the planned cookie/transport hardening before treating the endpoint as production-safe. |
+| Agent VFS policy | Runtime bootstrap resolves the allowlist through `pkg/vfs`. The code default is `scoped_runtime` on `/var/lib/novus/volumes/{games,service,web}`. `host_admin` resolves to `/` only when `NOVUS_AGENT_VFS_POLICY_MODE=host_admin` is explicitly set. | Keep `scoped_runtime` as default and keep symlink containment tests strict. |
+| `NovusFileSystem` service | `NovusFileSystem` is declared, generated, registered in `daemon_runtime.go`, and advertised in gRPC health, but implements only `ReadFileStream` (1/6 RPCs; the remaining 5 return `Unimplemented`). | Implement the remaining 5 RPCs or reconcile registration/health/Panel call sites before exposing them publicly. |
+| `matrix.deploy` intent | Older proto comments claim `matrix.deploy` stays denied, whereas `ipc_policy.go` allows it on signed gRPC (`websiteIntentAllowed()`) while denying it on unsigned Unix IPC. | Keep proto comments, `docs/API.md`, and `ipc_policy.go` aligned. |
+| Agent auxiliary transports | The daemon also starts HTTP/WS-console/probes (`127.0.0.1:8080`), optional HTTPS VFS upload, Unix Socket IPC (`/run/novus/agent.sock`), and SFTP-only SSH (`:2022`). | Treat them as Agent transport adapters, not a second product UI or policy layer; converge auth and scope checks with gRPC. |
+| Installer artifact integrity | Release downloads check HTTP status, minimum size, and `tar -tzf` readability, but do not yet enforce SHA-256 or signature verification. | Verify release `checksums.txt` / signatures before activating downloaded artifacts. |
+| Installer preflight & TLS | Runtime preflight checks ports `80` and `443` only (not `8080`/`9443`/`18086`/`18087`/`5432`) and still checks `mysqldump`. Certbot requests `<domain>` only without `id.<domain>` SAN while the generated `id.<domain>` vhost reuses `<domain>`'s certificate. | Check all required ports, drop legacy `mysqldump`, and include `id.<domain>` in TLS issuance. |
+| Installer session transport | The temporary setup server binds `:8080` over plain HTTP with a 128-bit reusable URL token and an `HttpOnly`/`SameSite=Strict` cookie without `Secure`. | Recommend SSH port-forwarding (`--listen 127.0.0.1:8080`) and implement transport/cookie hardening. |
+| Installer step 16 & TPM2 | Conditional tasks for Restore, Security Entrance, Integrations, and Cloudflare KMS still call a removed PHP bootstrap helper (`legacy_php_bootstrap_removed`); TPM2 sealing has no implementation. | Implement Go-native equivalents or remove/disable UI selectors cleanly. |
+| Deferred v1.1 Panel modules | `bots`, `loader`, and `matrices` are omitted from `AppShell.vue` navigation and blocked in Go (`audit-go-openapi`), though UI routes/files still exist. | Clearly mark as deferred until Go API contracts are shipped. |
+| `modules` manifest/registry drift | Dirty working trees dropped `platform_contract` on 7 modules; versions diverge across disk, `registry/index.json`, `CHANGELOG.md`, and module `README.md`; `ims` and `monitoring` collide on `sidebar.order: 2`. | Reconcile manifests, rebuild signed `registry/index.json`, and enforce CI gates. |
 
-## 5. Autonomous AI Directives
+## 5. Autonomous System Engine & Engineering Invariants
 
-Before any task, an AI agent must read the repository-local `ECOSYSTEM_MANIFEST.md` and preserve these boundaries.
+All engineering work must preserve the repository-local subsystem boundaries and the following invariants.
 
 ### When Working in `panel-core`
 
-- Implement product policy, persistence, IAM/OIM, API contracts, services, UI, and orchestration only.
-- Do not add `shell_exec`, `exec`, `system`, `sudo`, Docker socket access, root commands, direct host VFS mutation, or long-lived PTY ownership.
-- Express host intent through `NovusAgentClient` and the protobuf-backed driver boundary; preserve the Panel's HTTP/OpenAPI contracts when migrating legacy code.
+- Implement product policy, persistence, IAM/OIM, API contracts, services, embedded UI, background workers, and orchestration only in Go (`core-go/`) and Vue (`resources/`).
+- Do not add shell execution, `sudo`, Docker socket access, root commands, direct host VFS mutation, or long-lived PTY ownership inside Panel handlers.
+- Express host intent through the Agent gRPC transport boundary; preserve OpenAPI/AsyncAPI contracts (`core-go/cmd/audit-go-openapi -strict`).
 - Treat agent response data as untrusted transport input until validated and mapped to Panel domain objects.
 
 ### When Working in `agent-core`
@@ -144,12 +171,17 @@ Before any task, an AI agent must read the repository-local `ECOSYSTEM_MANIFEST.
 
 - Implement only repeatable preflight/bootstrap steps, release acquisition and validation, initial configuration, installation telemetry, and final health verification.
 - Keep every side effect idempotent and make `--dry-run` side-effect-free.
-- Download compiled/versioned release artifacts from the approved GitHub distribution sources; do not compile or become the production control plane.
-- In non-development, non-dry-run success paths, resolve the current executable with `os.Executable()` and remove it after emitting the final completion event. Do not self-delete on failure, development, or dry-run paths.
+- Download compiled/versioned release artifacts from approved distribution sources; do not compile or become the production control plane.
+- In non-development, non-dry-run success paths, resolve the current executable with `os.Executable()` and remove it after emitting the final completion event.
 
 ### Cross-Repository Rules
 
 - Do not duplicate another repository's authority to avoid an RPC or deployment change.
-- Do not expose secrets, private keys, raw credentials, or host-level paths in browser payloads, logs, telemetry, or repository files.
+- Do not expose secrets, private keys, raw credentials, real production domains, or host-level secret paths in browser payloads, logs, telemetry, or public documentation.
 - Keep migrations and install/configuration steps idempotent.
 - Changes crossing a boundary must update the relevant contract, documentation, focused tests, and release sequencing together.
+- A functional/code change is not complete until both the repository `CHANGELOG.md` and the relevant documentation are updated in the same change set.
+- Enterprise docs acceptance gate for each changed feature:
+  - UI coverage: forms, fields, buttons, states, validation, and operator-visible errors.
+  - API coverage: request/response contracts, constraints, limits, and compatibility notes.
+  - Traceability: each doc update maps to concrete implementation artifacts (module/service/handler/contract).

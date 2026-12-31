@@ -4,11 +4,11 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Novus Life — System Architecture & Engineering Guide
 description: '> **Version:** 1.0.0-beta Enterprise Edition > **Repository:** SGC-NOVUS/novus-life
   > **Status:** Production-Ready Decoupled Architecture > **Documentation URL:** https://novus-...'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

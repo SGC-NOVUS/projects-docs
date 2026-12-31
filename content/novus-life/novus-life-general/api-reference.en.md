@@ -4,12 +4,12 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Novus Life — REST API Reference & Integration Guide
 description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
   (Production) or http://localhost:3001/api (Local Dev) > **Authentication:** Bearer
   Tok...'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

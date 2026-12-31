@@ -4,12 +4,12 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Novus Life — Terms of Service (Terms of Use)
 description: '> **Effective Date:** October 27, 2026 > **Document Version:** 2.2 Enterprise
   Global Edition > **Applicable Scope:** Worldwide (All countries, currencies, and
   jurisdictions) > *...'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

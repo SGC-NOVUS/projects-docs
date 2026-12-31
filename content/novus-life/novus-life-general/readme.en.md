@@ -4,12 +4,12 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Novus Life — Official Documentation Portal
 description: '> **Version:** 1.0.0-beta > **Ecosystem:** Novus Life (Vue 3 PWA, Express
   REST API, PostgreSQL, Dexie.js v4) > **Platform Support:** Web, Progressive Web
   App (Android, iOS, Wind...'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

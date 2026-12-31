@@ -4,12 +4,12 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Novus Life — Global Privacy Policy
 description: '> **Effective Date:** October 27, 2026 > **Document Version:** 2.2 Enterprise
   Global Edition > **Jurisdictional Compliance:** General Data Protection Regulation
   (EU GDPR 2016/67...'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

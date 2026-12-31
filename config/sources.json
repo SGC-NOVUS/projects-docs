@@ -1,9 +1,9 @@
 {
-  "default_version": "0.1.0",
+  "default_version": "0.12.1-dev",
   "sources": [
     {
       "repo": "SGC-NOVUS/panel-core",
-      "branch": "main",
+      "branch": "GO",
       "repo_key": "panel-core",
       "cluster": "novus-os",
       "include_globs": [
@@ -13,12 +13,16 @@
       "exclude_globs": [
         "docs/dev/**",
         "docs/adr/**",
-        "docs/api-reference/**"
+        "docs/functions/**",
+        "docs/reports/**",
+        "docs/legal/**",
+        "docs/project_documentation_unified.md",
+        "docs/contracts/**"
       ]
     },
     {
       "repo": "SGC-NOVUS/agent-core",
-      "branch": "main",
+      "branch": "GO",
       "repo_key": "agent-core",
       "cluster": "novus-os",
       "include_globs": [
@@ -42,6 +46,22 @@
       "exclude_globs": [
         "docs/dev/**",
         "docs/adr/**"
+      ]
+    },
+    {
+      "repo": "SGC-NOVUS/modules",
+      "branch": "main",
+      "repo_key": "modules",
+      "cluster": "novus-os",
+      "include_globs": [
+        "modules/*/docs/index.md",
+        "modules/*/docs/architecture.md",
+        "modules/*/docs/manual.md",
+        "modules/*/docs/technical-spec.md",
+        "modules/*/docs/public.en.md"
+      ],
+      "exclude_globs": [
+        "modules/*/docs/legacy/**"
       ]
     },
     {
@@ -74,7 +94,7 @@
         "docs/adr/**"
       ],
       "local_path": "/root/novus-life",
-      "optional": false
+      "optional": true
     }
   ]
 }

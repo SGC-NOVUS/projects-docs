@@ -4,12 +4,12 @@ cluster: novus-edo
 category: novus-edo-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: 'Ground truth: Novus Flow.EDO implementation'
 description: '**Status:** internal static audit of the checkout on 2026-09-28. **Scope:**
   Vue frontend routes, Express server composition, Prisma/R2 persistence, crypto,
   converter and environ...'
-last_updated: '2026-10-05'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-edo

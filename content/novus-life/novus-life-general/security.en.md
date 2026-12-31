@@ -4,11 +4,11 @@ cluster: novus-life
 category: novus-life-general
 order: 100
 status: active
-version: 0.1.0
+version: 0.12.1-dev
 title: Security Architecture & Cryptographic Model
 description: '**Project**: Novus Life **Maintainer**: SGC-NOVUS (System Generation
   Core) **Security Level**: Zero-Knowledge Client-Side Encryption (E2EE)'
-last_updated: '2026-10-27'
+last_updated: '2026-12-31'
 source_locale: en
 locale: en
 source_repo: SGC-NOVUS/novus-life

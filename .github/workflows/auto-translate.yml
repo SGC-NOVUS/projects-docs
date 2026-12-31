@@ -180,7 +180,7 @@ jobs:
             --request POST \
             --header "Authorization: Bearer ${SITE_DOCS_SYNC_TOKEN}" \
             --header "Accept: application/json" \
-            "https://sgc-novus.fun/api/docs.php"
+            "https://sgcnovus.com/api/docs"
 
       - name: Report incomplete localization
         if: steps.localization.outcome == 'failure'

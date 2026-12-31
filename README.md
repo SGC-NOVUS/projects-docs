@@ -62,13 +62,18 @@ Public static catalog URL pattern:
 Source repositories and filters are configured in `config/sources.json`.
 
 Default sources:
-- `SGC-NOVUS/panel-core`
-- `SGC-NOVUS/agent-core`
-- `SGC-NOVUS/installer`
+- `SGC-NOVUS/panel-core` (branch `GO`)
+- `SGC-NOVUS/agent-core` (branch `GO`)
+- `SGC-NOVUS/installer` (branch `main`)
+- `SGC-NOVUS/modules` (branch `main`)
 
 Optional product sources:
 - `SGC-NOVUS/novus-edo` (cluster `novus-edo`)
 - `SGC-NOVUS/novus-life` (cluster `novus-life`)
+
+Portal publication:
+- When `EN`, `RU`, and `UK` catalogs match completely (`publishable=true`), `.github/workflows/auto-translate.yml` triggers `POST https://sgcnovus.com/api/docs` with `Authorization: Bearer ${SITE_DOCS_SYNC_TOKEN}` to import validated catalogs into the portal database.
+- Documentation prose uses neutral placeholder domains (`panel.domain.com`, `id.domain.com`, `docs.domain.com`, `admin@domain.com`).
 
 Optional sources can declare `optional: true` and `local_path` for local bootstrap import.
 If unavailable in CI, they are skipped without failing the workflow.
