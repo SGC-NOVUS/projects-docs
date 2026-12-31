@@ -5,10 +5,10 @@ category: novus-life-general
 order: 100
 status: active
 version: 0.1.0
-title: Novus Life — Довідник REST API та посібник з інтеграції
-description: '> **Версія:** 1.0.0-beta Enterprise Edition > **Базовий URL:** https://novus-life.online/api
-  (Production) або http://localhost:3001/api (Local Dev) > **Автентифікація:** Bearer
-  Tok...'
+title: Novus-Life — Довідник REST API та посібник з інтеграції
+description: '> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api
+  (Продуктивне середовище) або http://localhost:3001/api (Локальна розробка) > **Authentication:**
+  Bearer Tok...'
 last_updated: '2026-10-27'
 source_locale: en
 locale: uk
@@ -17,19 +17,19 @@ source_branch: main
 source_path: docs/API_REFERENCE.md
 managed_by: sync_private_docs
 ---
-# Novus Life — Довідник REST API та посібник з інтеграції
+# Novus Life — Довідник REST API та керівництво з інтеграції
 
 > **Версія:** 1.0.0-beta Enterprise Edition  
-> **Базова URL:** `https://novus-life.online/api` (Продакшн) або `http://localhost:3001/api` (Локальна розробка)  
-> **Автентифікація:** Bearer Token (`Authorization: Bearer <JWT>`)  
+> **Базова URL-адреса:** `https://novus-life.online/api` (Продакшн) або `http://localhost:3001/api` (Локальна розробка)  
+> **Аутентифікація:** Bearer Token (`Authorization: Bearer <JWT>`)  
 > **Контракт OpenAPI 3.1:** Доступно в [openapi.yaml](openapi.yaml) та [openapi.json](openapi.json)
 
 ---
 
-## 1. Загальні стандарти запитів і відповідей
+## 1. Глобальні стандарти запитів і відповідей
 
 ### Стандартні заголовки
-Усі автентифіковані кінцеві точки API вимагають наявності таких заголовків:
+Усі аутентифіковані кінцеві точки API вимагають таких заголовків:
 ```http
 Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Content-Type: application/json
@@ -50,9 +50,9 @@ Accept: application/json
 ## 2. Стан та діагностика
 
 ### `GET /api/health`
-Перевіряє час безперебійної роботи бекенд-процесу та статус пулу підключень PostgreSQL.
+Перевіряє час безперебійної роботи фонового процесу та стан пулу підключень PostgreSQL.
 
-- **Автентифікація:** Не потрібна (Публічна)
+- **Аутентифікація:** Не потрібна (Публічна)
 - **Відповідь (`200 OK`):**
 ```json
 {
@@ -132,7 +132,7 @@ Accept: application/json
 
 ---
 
-## 4. Мультитенантна дельта-синхронизація (`/api/sync`)
+## 4. Багаторежимна дельта-синхронизація (`/api/sync`)
 
 Протокол синхронізації координує стан між клієнтською базою даних IndexedDB (`Dexie.js`) та основною базою даних PostgreSQL.
 
@@ -175,7 +175,7 @@ Accept: application/json
 Передає створені або змінені локально записи на сервер із використанням операції злиття upsert.
 
 - **Автентифікація:** Обов'язкова
-- **Тіло запиту:**
+- **Тіло запиту (Request Body):**
 ```json
 {
   "clientTime": "2026-10-27T15:30:00.000Z",
@@ -204,10 +204,10 @@ Accept: application/json
 
 ---
 
-## 5. Зашифроване сховище Google Drive (`/api/drive`)
+## 5. Зашиєвроване сховище Google Drive (`/api/drive`)
 
 ### `GET /api/drive/status`
-Перевіряє, чи поточний користувач надав дозвіл на використання особистого сховища резервних копій у Google Drive.
+Перевіряє, чи авторизував поточний користувач персональне сховище резервних копій на Google Drive.
 
 - **Автентифікація:** Обов'язкова
 - **Відповідь (`200 OK`):**
@@ -220,7 +220,7 @@ Accept: application/json
 ```
 
 ### `POST /api/drive/backup`
-Вивантажує зашифрований корисний навантаження (payload) JSON у ізольовану `appDataFolder` користувача.
+Завантажує зашифрований корисний навантаження у вигляді JSON у ізольовану `appDataFolder` користувача.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -243,7 +243,7 @@ Accept: application/json
 ## 6. Двигун AI-асистента (`/api/gemini`)
 
 ### `POST /api/gemini/chat`
-Надає розмовний фінансовий аналіз та поради щодо оптимізації тарифів за допомогою Google Gemini API.
+Забезпечує інтерактивний фінансовий аналіз та поради з оптимізації тарифів за допомогою Google Gemini API.
 
 - **Автентифікація:** Обов'язкова
 - **Тіло запиту:**
@@ -260,7 +260,7 @@ Accept: application/json
 - **Відповідь (`200 OK`):**
 ```json
 {
-  "reply": "Under your two-tier tariff, night electricity is 50% cheaper between 23:00 and 07:00...",
+  "reply": "За вашим двозонним тарифом нічна електроенергія на 50% дешевша в період з 23:00 до 07:00...",
   "suggestedActions": [
     "Schedule water heater timer between 23:00 and 06:00",
     "Run washing machine after 23:00"
@@ -274,13 +274,13 @@ Accept: application/json
 
 | Code | Status | Meaning |
 | :---: | :--- | :--- |
-| `200` | OK | Запит виконано успішно. |
+| `200` | OK | Запит успішно виконано. |
 | `201` | Created | Ресурс успішно створено. |
-| `400` | Bad Request | Некоректне тіло JSON або недійсний параметр. |
-| `401` | Unauthorized | Відсутній або прострочений Bearer JWT токен. |
-| `403` | Forbidden | Недостатньо прав згідно з Row Level Security. |
-| `404` | Not Found | Запитану сутність не знайдено. |
-| `429` | Too Many Requests | Перевищено ліміт запитів (Максимум 100 запитів / хвилина). |
+| `400` | Bad Request | Пошкоджений JSON-корпус або недійсний параметр. |
+| `401` | Unauthorized | Відсутній або прострочений Bearer JWT token. |
+| `403` | Forbidden | Недостатньо прав доступу згідно з Row Level Security. |
+| `404` | Not Found | Запитувана сутність не існує. |
+| `429` | Too Many Requests | Перевищено ліміт запитів (Максимум 100 запитів / хвилину). |
 | `500` | Internal Server Error | Збій бази даних або необроблений виняток. |
 
 ---
