@@ -13,6 +13,11 @@ on:
         required: false
         default: "false"
         type: boolean
+      skip_translation:
+        description: "Skip Gemini localization and publish already-validated catalogs"
+        required: false
+        default: "false"
+        type: boolean
       translation_max_docs_per_run:
         description: "Max English docs translated in one run (0 = unlimited)"
         required: false
@@ -81,6 +86,7 @@ jobs:
       - name: Generate localizations
         id: localization
         continue-on-error: true
+        if: "!(github.event_name == 'workflow_dispatch' && inputs.skip_translation)"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BASE_SHA: ${{ github.event.before }}

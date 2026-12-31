@@ -393,9 +393,6 @@ def git_changed_english_docs(base_sha: str | None, head_sha: str | None, content
     if not candidates:
         append_from_cmd(["git", "diff", "--name-only", "HEAD~1", "HEAD", "--", content_glob])
 
-    if not candidates:
-        append_from_cmd(["git", "ls-files", content_glob])
-
     changed: List[pathlib.Path] = []
     for p in candidates:
         if not p.endswith(".en.md"):
