@@ -140,6 +140,26 @@
       "source": "content/novus-life/novus-life-general/architecture.en.md",
       "locale": "ru",
       "translation": "Novus-Life — Руководство по системной архитектуре и проектированию"
+    },
+    "275a3fbde837357cc91be734547aa3c4ab33fca9fe13541c184859895f70496b": {
+      "source": "content/novus-life/novus-life-general/api-reference.en.md",
+      "locale": "ru",
+      "translation": "Novus-Life — Справочник по REST API и руководство по интеграции"
+    },
+    "07bc6d9fb9435d3596331a359d71abaffd19d94ea4ad28c7050c52b95330d7c6": {
+      "source": "content/novus-life/novus-life-general/api-reference.en.md",
+      "locale": "ru",
+      "translation": "> **Version:** 1.0.0-beta Enterprise Edition > **Base URL:** https://novus-life.online/api (Production) или http://localhost:3001/api (Локальная разработка) > **Authentication:** Bearer Tok..."
+    },
+    "b0490b091c9fc066cb58ff4171c71c25940eaeaa48b35c5850ba638d1010b925": {
+      "source": "content/novus-life/novus-life-general/api-reference.en.md",
+      "locale": "ru",
+      "translation": "# Novus Life — Справочник по REST API и руководство по интеграции\n\n> **Версия:** 1.0.0-beta Enterprise Edition  \n> **Базовый URL:** `https://novus-life.online/api` (Production) или `http://localhost:3001/api` (локальная разработка)  \n> **Аутентификация:** Bearer Token (`Authorization: Bearer <JWT>`)  \n> **Контракт OpenAPI 3.1:** Доступен в [openapi.yaml](openapi.yaml) и [openapi.json](openapi.json)\n\n---\n\n## 1. Глобальные стандарты запросов и ответов\n\n### Стандартные заголовки\nВсе защищенные эндпоинты API требуют наличия следующих заголовков:\n```http\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\nContent-Type: application/json\nAccept: application/json\n```\n\n### Стандартный формат ответа об ошибке\n```json\n{\n  \"error\": \"Short human-readable error description\",\n  \"code\": \"INVALID_CREDENTIALS\",\n  \"details\": []\n}\n```\n\n---\n\n## 2. Работоспособность и диагностика\n\n### `GET /api/health`\nПроверяет время безотказной работы бэкенд-процесса и статус пула соединений PostgreSQL.\n\n- **Аутентификация:** Не требуется (публичный эндпоинт)\n- **Ответ (`200 OK`):**\n```json\n{\n  \"status\": \"healthy\",\n  \"timestamp\": \"2026-10-27T15:00:00.000Z\",\n  \"version\": \"1.0.0-beta\",\n  \"database\": \"connected\",\n  \"uptimeSeconds\": 86400\n}\n```\n\n---"
+    },
+    "cac351c662b12b4bd657d3c435b0045927e39ed40d4780af61409840c019e3c8": {
+      "source": "content/novus-life/novus-life-general/api-reference.en.md",
+      "locale": "ru",
+      "translation": "## 3. Аутентификация и управление учетными записями (`/api/auth`)\n\n### `POST /api/auth/register`\nСоздает новую учетную запись пользователя с хешированием пароля с добавлением соли (`bcryptjs`).\n\n- **Тело запроса:**\n```json\n{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\",\n  \"displayName\": \"Alex Doe\"\n}\n```\n- **Ответ (`201 Created`):**\n```json\n{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"id\": \"0192e210-67a8-7d31-9f20-b44c20e18d09\",\n    \"email\": \"user@example.com\",\n    \"displayName\": \"Alex Doe\",\n    \"isVerified\": false,\n    \"createdAt\": \"2026-10-27T15:00:00.000Z\"\n  }\n}\n```\n\n### `POST /api/auth/login`\nВыполняет аутентификацию учетных данных пользователя и выдает подписанный токен JWT.\n\n- **Тело запроса:**\n```json\n{\n  \"email\": \"user@example.com\",\n  \"password\": \"StrongPassword123!\"\n}\n```\n- **Ответ (`200 OK`):**\n```json\n{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"id\": \"0192e210-67a8-7d31-9f20-b44c20e18d09\",\n    \"email\": \"user@example.com\",\n    \"displayName\": \"Alex Doe\"\n  }\n}\n```"
     }
   }
 }
